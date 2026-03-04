@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestió d'Elit: Coordinació de Personal</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuració de colors personalitzada -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        black: '#000000',
+                        white: '#FFFFFF',
+                        beige: '#F5F5DC',
+                        coffee: '#6F4E37',
+                        darkCoffee: '#4B3621',
+                        lightBeige: '#FAF9F6'
+                    },
+                    fontFamily: {
+                        serif: ['Georgia', 'Cambria', 'Times New Roman', 'Times', 'serif'],
+                        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome CDN per a les icones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Estils CSS Interns per a detalls addicionals (scrollbars i animacions) -->
+    <style>
+        body {
+            background-color: #FAF9F6; /* Fons no blanc per defecte */
+        }
+        
+        /* Personalització de la barra de desplaçament */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E5E5CB;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6F4E37;
+        }
+
+        /* Animacions suaus per a les pestanyes */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ocultar seccions no actives */
+        .hidden-section {
+            display: none;
+        }
+    </style>
+</head>
+<body class="text-gray-900 font-sans h-screen flex overflow-hidden">
+
+    <!-- Barra lateral de navegació -->
+    <aside class="w-72 bg-black text-white flex flex-col h-full shadow-2xl z-10 flex-shrink-0">
+        <div class="p-8 border-b border-white/10">
+            <h1 class="text-2xl font-serif tracking-widest text-beige uppercase">Gestió d'Elit</h1>
+            <p class="text-[10px] tracking-[0.2em] text-white/40 mt-1 uppercase font-light">Sistemes de Coordinació</p>
+        </div>
+
+        <nav class="flex-1 p-6 space-y-2">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-4 px-4 py-4 rounded-lg transition-all bg-coffee text-white shadow-lg shadow-coffee/20">
+                <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                <span class="font-serif tracking-wide">Tauler de Control</span>
+            </button>
+            <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn w-full flex items-center space-x-4 px-4 py-4 rounded-lg transition-all hover:bg-white/5 text-white/70">
+                <i class="fa-regular fa-calendar w-5 text-center"></i>
+                <span class="font-serif tracking-wide">Full de Ruta</span>
+            </button>
+            <button onclick="switchTab('staff')" id="nav-staff" class="nav-btn w-full flex items-center space-x-4 px-4 py-4 rounded-lg transition-all hover:bg-white/5 text-white/70">
+                <i class="fa-solid fa-users w-5 text-center"></i>
+                <span class="font-serif tracking-wide">Personal</span>
+            </button>
+            <button onclick="switchTab('chat')" id="nav-chat" class="nav-btn w-full flex items-center space-x-4 px-4 py-4 rounded-lg transition-all hover:bg-white/5 text-white/70">
+                <i class="fa-regular fa-comments w-5 text-center"></i>
+                <span class="font-serif tracking-wide">Comunicacions</span>
+            </button>
+            <button onclick="switchTab('ai')" id="nav-ai" class="nav-btn w-full flex items-center space-x-4 px-4 py-4 rounded-lg transition-all hover:bg-white/5 text-white/70">
+                <i class="fa-solid fa-wand-magic-sparkles w-5 text-center"></i>
+                <span class="font-serif tracking-wide">Assistent IA</span>
+            </button>
+        </nav>
+
+        <div class="p-8 bg-darkCoffee/20 border-t border-white/5">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-beige/20 border border-beige/30 flex items-center justify-center">
+                    <i class="fa-solid fa-user text-beige"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-serif text-beige">Coord. General</p>
+                    <p class="text-[10px] text-white/40 uppercase tracking-tighter">Sessió d'Administrador</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Àrea de Contingut Principal -->
+    <main class="flex-1 p-8 md:p-12 overflow-y-auto w-full">
+        <div class="max-w-6xl mx-auto h-full">
+
+            <!-- SECCIÓ: Tauler de Control -->
+            <section id="sec-dashboard" class="fade-in space-y-6">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-serif text-coffee mb-2">Tauler de Control</h2>
+                    <p class="text-gray-600 italic">Resum executiu de l'estat actual de l'esdeveniment.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white border-l-4 border-coffee p-6 shadow-sm rounded-r-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium uppercase tracking-wider text-gray-500">Personal en Servei</span>
+                            <i class="fa-solid fa-users text-coffee text-xl"></i>
+                        </div>
+                        <p class="text-4xl font-serif">12 / 15</p>
+                    </div>
+                    <div class="bg-white border-l-4 border-coffee p-6 shadow-sm rounded-r-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium uppercase tracking-wider text-gray-500">Tasques Completades</span>
+                            <i class="fa-solid fa-circle-check text-coffee text-xl"></i>
+                        </div>
+                        <p class="text-4xl font-serif">45%</p>
+                    </div>
+                    <div class="bg-white border-l-4 border-coffee p-6 shadow-sm rounded-r-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium uppercase tracking-wider text-gray-500">Fita Següent</span>
+                            <i class="fa-regular fa-clock text-coffee text-xl"></i>
+                        </div>
+                        <p class="text-2xl font-serif">13:00 - Panell VIP</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-beige/30 p-8 rounded-xl border border-beige">
+                    <h3 class="text-xl font-serif mb-4 flex items-center">
+                        <i class="fa-regular fa-bell mr-3 text-coffee"></i> Notificacions Recents
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start bg-white p-4 rounded shadow-sm border border-gray-100">
+                            <div class="h-2 w-2 mt-2 rounded-full bg-coffee mr-3"></div>
+                            <div>
+                                <p class="font-medium text-gray-800">Actualització de Protocol</p>
+                                <p class="text-sm text-gray-600">Es requereix vestimenta de gala per a la recepció de les 19:00 hores.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SECCIÓ: Full de Ruta -->
+            <section id="sec-schedule" class="hidden-section fade-in space-y-6">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-serif text-coffee mb-2">Full de Ruta</h2>
+                    <p class="text-gray-600 italic">Cronograma detallat d'activitats i assignacions per hora.</p>
+                </header>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[600px]">
+                            <thead>
+                                <tr class="bg-coffee text-white">
+                                    <th class="p-4 font-serif uppercase tracking-widest text-xs">Horari</th>
+                                    <th class="p-4 font-serif uppercase tracking-widest text-xs">Descripció de la Tasca</th>
+                                    <th class="p-4 font-serif uppercase tracking-widest text-xs">Personal Assignat</th>
+                                    <th class="p-4 font-serif uppercase tracking-widest text-xs text-center">Estat</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100" id="tasks-container">
+                                <!-- Les tasques s'inseriran aquí via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓ: Directori de Personal -->
+            <section id="sec-staff" class="hidden-section fade-in space-y-6">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-serif text-coffee mb-2">Directori de Personal</h2>
+                    <p class="text-gray-600 italic">Gestió de recursos humans i personal de suport durant l'esdeveniment.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="staff-container">
+                    <!-- El personal s'inserirà aquí via JS -->
+                </div>
+            </section>
+
+            <!-- SECCIÓ: Comunicacions -->
+            <section id="sec-chat" class="hidden-section fade-in h-full flex flex-col pb-8">
+                <header class="mb-6 flex-shrink-0">
+                    <h2 class="text-3xl font-serif text-coffee mb-2">Comunicacions Internes</h2>
+                    <p class="text-gray-600 italic">Canal formal per a la coordinació instantània entre departaments.</p>
+                </header>
+
+                <div class="flex-1 bg-white rounded-t-xl border border-gray-100 overflow-y-auto p-6 space-y-6 shadow-inner" id="chat-messages">
+                    <!-- Els missatges s'inseriran aquí via JS -->
+                </div>
+
+                <form id="chat-form" class="bg-white border-x border-b border-gray-100 p-4 rounded-b-xl flex space-x-4 shadow-md flex-shrink-0">
+                    <input 
+                        type="text" 
+                        id="chat-input"
+                        placeholder="Escrigui el seu missatge formal aquí..." 
+                        class="flex-1 bg-lightBeige border border-beige rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-coffee/30 transition-all italic text-gray-700"
+                        autocomplete="off"
+                    />
+                    <button 
+                        type="submit"
+                        class="bg-coffee hover:bg-darkCoffee text-white p-3 px-5 rounded-lg transition-all shadow-lg active:scale-95 flex items-center justify-center"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </section>
+
+            <!-- SECCIÓ: Assistent IA -->
+            <section id="sec-ai" class="hidden-section fade-in h-full flex flex-col pb-8">
+                <header class="mb-6 flex-shrink-0">
+                    <h2 class="text-3xl font-serif text-coffee mb-2">Assistent Intel·ligent</h2>
+                    <p class="text-gray-600 italic">Consultoria en temps real per a la gestió d'esdeveniments impulsada per IA.</p>
+                </header>
+
+                <div class="flex-1 bg-white rounded-t-xl border border-gray-100 overflow-y-auto p-6 space-y-6 shadow-inner relative" id="ai-messages">
+                    <!-- Els missatges de la IA s'inseriran aquí via JS -->
+                </div>
+
+                <form id="ai-form" class="bg-white border-x border-b border-gray-100 p-4 rounded-b-xl flex space-x-4 shadow-md flex-shrink-0 relative">
+                    <div id="ai-loading" class="absolute -top-10 left-4 bg-coffee text-white text-xs px-3 py-1 rounded-full hidden items-center space-x-2 shadow">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        <span>L'assistent està rumiant...</span>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="ai-input"
+                        placeholder="Consulti a l'Assistent IA per recomanacions o textos formales..." 
+                        class="flex-1 bg-lightBeige border border-beige rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-coffee/30 transition-all italic text-gray-700"
+                        autocomplete="off"
+                    />
+                    <button 
+                        type="submit"
+                        id="ai-submit-btn"
+                        class="bg-coffee hover:bg-darkCoffee text-white p-3 px-5 rounded-lg transition-all shadow-lg active:scale-95 flex items-center justify-center"
+                    >
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </form>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Lògica de l'Aplicació (JavaScript) -->
+    <script>
+        // --- CONFIGURACIÓ API GEMINI ---
+        const apiKey = "";
+        
+        async function callGemini(prompt, retries = 5) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: "Ets un assistent expert en gestió d'esdeveniments d'elit. Respon sempre en català amb un to formal, concís i professional. Ajuda a organitzar horaris, redactar protocols i solucionar imprevistos." }] }
+            };
+
+            const delays = [1000, 2000, 4000, 8000, 16000];
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "Ho sento, la resposta no s'ha pogut processar.";
+                } catch (error) {
+                    if (i === retries - 1) {
+                        return "S'ha produït un error de connexió amb els sistemes d'IA. Si us plau, intenti-ho més tard.";
+                    }
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        // --- DADES DE L'APLICACIÓ ---
+        const tasksData = [
+            { id: 1, hour: '08:00', description: 'Recepció d\'acreditacions i lliurament de kits', staff: 'Hostessa Garcia', status: 'completada' },
+            { id: 2, hour: '09:30', description: 'Protocol de benvinguda al Saló Principal', staff: 'Hostessa Martínez', status: 'pendent' },
+            { id: 3, hour: '11:00', description: 'Coordinació de pausa per a cafè i càtering', staff: 'Suport Tècnic', status: 'en curs' },
+            { id: 4, hour: '13:00', description: 'Assistència en el panell de ponents internacionals', staff: 'Hostessa Ruiz', status: 'pendent' },
+        ];
+
+        const staffData = [
+            { id: 1, name: 'Elena Garcia', role: 'Hostessa Sènior', status: 'Actiu' },
+            { id: 2, name: 'Marc Martínez', role: 'Protocol', status: 'En Descans' },
+            { id: 3, name: 'Sofia Ruiz', role: 'Atenció VIP', status: 'Actiu' },
+            { id: 4, name: 'Xavier López', role: 'Suport Tècnic', status: 'Ocupat' },
+        ];
+
+        const messagesData = [
+            { id: 1, sender: 'Coordinador General', text: 'Benvolguts, l\'inici de l\'esdeveniment s\'avança 10 minuts.', time: '07:45', type: 'system' },
+            { id: 2, sender: 'Elena Garcia', text: 'Entesos. Em trobo a l\'accés A a punt per rebre els convidats.', time: '07:46', type: 'user' },
+        ];
+
+        const aiMessagesData = [];
+
+        // --- FUNCIONS DE RENDERITZACIÓ ---
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            container.innerHTML = tasksData.map(task => {
+                let statusClasses = '';
+                if (task.status === 'completada') statusClasses = 'bg-green-100 text-green-700';
+                else if (task.status === 'en curs') statusClasses = 'bg-amber-100 text-amber-700';
+                else statusClasses = 'bg-gray-100 text-gray-600';
+
+                return `
+                    <tr class="hover:bg-beige/20 transition-colors">
+                        <td class="p-4 font-medium text-coffee whitespace-nowrap">${task.hour}</td>
+                        <td class="p-4 text-gray-700">${task.description}</td>
+                        <td class="p-4 whitespace-nowrap">
+                            <span class="flex items-center text-sm">
+                                <i class="fa-solid fa-circle-user mr-2 text-gray-400 text-lg"></i>
+                                ${task.staff}
+                            </span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-semibold uppercase ${statusClasses}">
+                                ${task.status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderStaff() {
+            const container = document.getElementById('staff-container');
+            container.innerHTML = staffData.map(member => {
+                const statusColor = member.status === 'Actiu' ? 'bg-green-500' : 'bg-gray-400';
+                return `
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all text-center">
+                        <div class="w-16 h-16 bg-beige rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-coffee/20">
+                            <i class="fa-solid fa-user-tie text-2xl text-coffee"></i>
+                        </div>
+                        <h4 class="font-serif text-lg text-gray-900">${member.name}</h4>
+                        <p class="text-sm text-gray-500 mb-4">${member.role}</p>
+                        <div class="pt-4 border-t border-gray-50 flex items-center justify-center">
+                            <span class="h-2 w-2 rounded-full mr-2 ${statusColor}"></span>
+                            <span class="text-xs font-medium text-gray-600 uppercase tracking-tighter">${member.status}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = messagesData.map(msg => {
+                if (msg.type === 'system') {
+                    return `
+                        <div class="flex justify-center my-4">
+                            <div class="bg-beige/50 text-coffee text-xs px-4 py-2 rounded-full italic border border-coffee/10 text-center">
+                                <strong>${msg.sender}:</strong> ${msg.text}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="flex justify-start my-4">
+                            <div class="max-w-[85%] sm:max-w-[75%] flex items-start space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-coffee/10 flex items-center justify-center shrink-0 mt-1">
+                                    <i class="fa-regular fa-user text-coffee"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-baseline space-x-2 mb-1">
+                                        <span class="text-xs font-bold text-gray-800">${msg.sender}</span>
+                                        <span class="text-[10px] text-gray-400">${msg.time}</span>
+                                    </div>
+                                    <div class="bg-lightBeige p-3 sm:p-4 rounded-2xl rounded-tl-none border border-beige shadow-sm text-gray-700 leading-relaxed text-sm">
+                                        ${msg.text}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+            scrollToBottom();
+        }
+
+        function renderAiMessages() {
+            const container = document.getElementById('ai-messages');
+            const welcomeMessage = `
+                <div class="flex justify-start my-4">
+                    <div class="max-w-[85%] sm:max-w-[75%] flex items-start space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-coffee text-white flex items-center justify-center shrink-0 mt-1">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <div class="bg-lightBeige p-3 sm:p-4 rounded-2xl rounded-tl-none border border-beige shadow-sm text-gray-700 leading-relaxed text-sm">
+                                Bon dia. Sóc el seu Assistent d'Intel·ligència Artificial. Puc ajudar-lo a redactar missatges formals, suggerir distribucions d'horaris o resoldre dubtes de protocol. En què el puc assistir avui?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const renderedMessages = aiMessagesData.map(msg => {
+                if (msg.sender === 'user') {
+                    return `
+                        <div class="flex justify-end my-4">
+                            <div class="max-w-[85%] sm:max-w-[75%] flex items-start flex-row-reverse">
+                                <div class="w-8 h-8 rounded-full bg-coffee/10 flex items-center justify-center shrink-0 mt-1 ml-3">
+                                    <i class="fa-regular fa-user text-coffee"></i>
+                                </div>
+                                <div>
+                                    <div class="bg-coffee p-3 sm:p-4 rounded-2xl rounded-tr-none shadow-sm text-white leading-relaxed text-sm">
+                                        ${msg.text}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const formattedText = msg.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
+                    return `
+                        <div class="flex justify-start my-4">
+                            <div class="max-w-[85%] sm:max-w-[75%] flex items-start space-x-3">
+                                <div class="w-8 h-8 rounded-full bg-coffee text-white flex items-center justify-center shrink-0 mt-1">
+                                    <i class="fa-solid fa-robot"></i>
+                                </div>
+                                <div>
+                                    <div class="bg-lightBeige p-3 sm:p-4 rounded-2xl rounded-tl-none border border-beige shadow-sm text-gray-700 leading-relaxed text-sm">
+                                        ${formattedText}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            container.innerHTML = welcomeMessage + renderedMessages;
+            scrollToBottom('ai-messages');
+        }
+
+        function scrollToBottom(elementId = 'chat-messages') {
+            const container = document.getElementById(elementId);
+            if(container) container.scrollTop = container.scrollHeight;
+        }
+
+        // --- LÒGICA DEL XAT ---
+        document.getElementById('chat-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            messagesData.push({
+                id: Date.now(),
+                sender: 'Usuari Actual',
+                text: text,
+                time: timeString,
+                type: 'user'
+            });
+
+            input.value = '';
+            renderMessages();
+        });
+
+        // --- LÒGICA DE L'ASSISTENT IA ---
+        document.getElementById('ai-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-input');
+            const btn = document.getElementById('ai-submit-btn');
+            const loading = document.getElementById('ai-loading');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            // Afegir missatge de l'usuari
+            aiMessagesData.push({ sender: 'user', text: text });
+            input.value = '';
+            renderAiMessages();
+
+            // Estat de càrrega
+            input.disabled = true;
+            btn.disabled = true;
+            loading.classList.remove('hidden');
+            loading.classList.add('flex');
+
+            // Cridar l'API de Gemini
+            const response = await callGemini(text);
+
+            // Treure estat de càrrega
+            input.disabled = false;
+            btn.disabled = false;
+            loading.classList.add('hidden');
+            loading.classList.remove('flex');
+            input.focus();
+
+            // Afegir resposta de la IA
+            aiMessagesData.push({ sender: 'ai', text: response });
+            renderAiMessages();
+        });
+
+        // --- GESTIÓ DE PESTANYES (NAVEGACIÓ) ---
+        const sections = ['dashboard', 'schedule', 'staff', 'chat', 'ai'];
+
+        function switchTab(tabId) {
+            // Actualitzar seccions
+            sections.forEach(sec => {
+                const el = document.getElementById(`sec-${sec}`);
+                if (sec === tabId) {
+                    el.classList.remove('hidden-section');
+                    // Forçar re-dibuix per a l'animació CSS
+                    el.classList.remove('fade-in');
+                    void el.offsetWidth; 
+                    el.classList.add('fade-in');
+                } else {
+                    el.classList.add('hidden-section');
+                }
+            });
+
+            // Actualitzar estils dels botons de navegació
+            sections.forEach(sec => {
+                const btn = document.getElementById(`nav-${sec}`);
+                if (sec === tabId) {
+                    btn.className = 'nav-btn w-full flex items-center space-x-4 px-4 py-4 rounded-lg transition-all bg-coffee text-white shadow-lg shadow-coffee/20';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center space-x-4 px-4 py-4 rounded-lg transition-all hover:bg-white/5 text-white/70';
+                }
+            });
+
+            // Si anem al xat o IA, fem scroll avall
+            if (tabId === 'chat') {
+                scrollToBottom('chat-messages');
+            } else if (tabId === 'ai') {
+                scrollToBottom('ai-messages');
+            }
+        }
+
+        // --- INICIALITZACIÓ ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTasks();
+            renderStaff();
+            renderMessages();
+            renderAiMessages();
+        });
+
+    </script>
+</body>
+</html>
